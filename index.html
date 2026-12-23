@@ -1,25 +1,309 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="theme-color" content="#111e27"/><title>霍格沃茨 · 冬日 | Hogwarts in Winter</title></head><body><div id="scene" aria-label="可交互的三维霍格沃茨雪景"></div><div id="castle-portals" aria-label="城堡实景入口"></div><div id="passage-veil" aria-hidden="true"><span></span><strong></strong></div><div class="vignette"></div>
-<header><a class="brand" href="./" aria-label="霍格沃茨首页"><svg viewBox="0 0 36 42"><path d="M18 2 33 11v20L18 40 3 31V11Z M18 8v25M9 29V18l9-7 9 7v11M9 23l9-7 9 7"/></svg><span>HOGWARTS<small>AN IMMERSIVE WINTER</small></span></a><nav><button id="arrival-start">提灯抵达</button><button id="sound-toggle" aria-pressed="false">声音：关</button><button id="first-flight-btn">第一视角飞行</button><button id="house-nav" class="house-nav">城堡导览</button><button id="enter-hall" class="hall-entry">进入礼堂 <span>↗</span></button><button id="reference-btn">参考原图</button><button id="environment-btn" aria-expanded="false"><span class="icon">☼</span> 环境</button><button id="fullscreen-btn" aria-label="进入全屏"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></nav></header>
-<button id="explore-mobile" aria-expanded="false" aria-controls="object-list">建筑目录 ≡</button><aside class="explorer"><div class="section-label">场景探索 <span>01 — 20</span></div><div id="object-list"></div><div class="explorer-note"><span class="live-dot"></span> 沿着黑湖，读懂城堡的来路</div></aside>
-<section class="intro"><div class="title-line"><span></span><h1>霍格沃茨</h1></div><p class="english">Some places are magic. Always.</p><p class="poem">冬日已至，魔法依然。</p></section>
-<div id="hover-label" role="status"></div>
-<section id="detail" class="panel detail" hidden aria-label="建筑详细信息"><button class="close" id="close-detail" aria-label="关闭详情">×</button><span class="section-label" id="detail-category"></span><h2 id="detail-title"></h2><p class="detail-en" id="detail-en"></p><p id="detail-desc"></p><dl id="detail-meta"></dl><button id="detail-view-pitch" class="primary" hidden>球场内观 <span>↗</span></button><button id="detail-enter-hall" class="primary" hidden>进入大礼堂 <span>↗</span></button><button id="inspect-btn" class="primary">单体鉴赏 <span>↗</span></button><button id="return-btn" class="text-button" hidden>返回完整场景</button></section>
-<section id="environment" class="panel environment" hidden aria-label="环境设置"><div class="panel-heading">环境氛围<button class="close" id="close-environment" aria-label="关闭环境设置">×</button></div><label>光照时刻</label><div class="segmented"><button data-light="day" class="active">冬日</button><button data-light="dusk">暮色</button><button data-light="night">城堡夜景</button></div><label for="snow-density">风雪强度 <span id="snow-value">35%</span></label><input id="snow-density" type="range" min="0" max="100" value="35"/><label class="switch-label" for="motion-toggle">环境动画<input id="motion-toggle" type="checkbox" checked/></label><p>冷月照见塔尖，暖灯沿石桥与临湖阶梯亮起。</p></section>
-<footer><div class="view-toolbar" aria-label="视角工具栏"><button class="active" data-view="overview"><svg viewBox="0 0 24 24"><path d="m3 9 9-6 9 6v10H3ZM8 19v-7h8v7"/></svg><span>全景</span></button><button data-view="lakeside"><svg viewBox="0 0 24 24"><path d="M2 18q3-4 6 0t6 0t6 0M3 13h18M8 13V7l4-4 4 4v6"/></svg><span>湖畔</span></button><button data-view="map"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16"/></svg><span>地图</span></button><button data-view="courtyard"><svg viewBox="0 0 24 24"><path d="M4 21V8l4-5 4 5v13M12 21V11l4-5 4 5v10M2 21h20M7 11h2m6 3h2"/></svg><span>庭院</span></button><button data-view="village">霍格莫德</button><button data-view="flight"><svg viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8Zm8 2L21 3"/></svg><span>飞览</span></button><span class="divider"></span><button id="snow-btn" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4m10 14-1-4 4-1M4 14l4 1-1 4m10-14-1 4 4 1"/></svg><span>飘雪中</span></button><button id="reset-btn" aria-label="重置视角"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 8M3 4v6h6"/></svg></button></div><div class="controls-hint">拖动旋转 <i>·</i> 滚轮缩放 <i>·</i> 点击标记进入</div></footer>
-<div id="arrival-fade" aria-hidden="true"></div><section id="arrival-panel" hidden aria-label="提灯抵达旅程"><p>THE FIRST ARRIVAL</p><h2 id="arrival-stage"></h2><progress id="arrival-progress" max="1" value="0" aria-label="抵达进度"></progress><div><button id="arrival-pause" aria-pressed="false">暂停旅程</button><button id="arrival-next">跳过当前路段</button><button id="arrival-cancel">退出旅程</button></div><small>黑湖 → 船屋 → 临湖石阶 → 大礼堂 · Esc 退出</small></section><div class="compass"><span>N</span><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26"/><path d="M32 3v7m0 44v7M3 32h7m44 0h7"/><path id="compass-needle" d="m32 14 5 18-5 18-5-18Z"/></svg></div>
-<section id="room-ui" hidden aria-label="城堡室内漫游">
-<div class="room-heading"><p id="room-location"></p><h2 id="room-name"></h2><span id="room-subtitle"></span></div>
-<button id="room-exit" class="hall-exit">← 返回城堡</button>
-<div class="hall-bottom"><div class="hall-controls"><button id="room-switch">切换地点</button><span></span><button id="room-reset">回到入口</button><span></span><button id="room-animation" aria-pressed="true">暂停氛围</button></div><p>拖动环顾 · WASD / 方向键移动 · 点击物品探索</p></div>
-<div class="walk-pad" aria-label="场景移动方向"><button data-room-walk="KeyW" aria-label="场景向前移动">↑</button><button data-room-walk="KeyA" aria-label="场景向左移动">←</button><button data-room-walk="KeyS" aria-label="场景向后移动">↓</button><button data-room-walk="KeyD" aria-label="场景向右移动">→</button></div>
-<div id="room-item" class="hall-object-info" hidden role="status"><button id="room-item-close" aria-label="关闭人物与物品说明">×</button><h3></h3><p></p><button id="room-item-focus">放大查看</button></div>
-</section>
-<dialog id="house-dialog" aria-labelledby="house-dialog-title"><button id="house-close" class="close" aria-label="关闭城堡导览">×</button><div class="house-dialog-intro"><p>PLACES & FAMILIAR FACES</p><h2 id="house-dialog-title">拜访熟悉的身影</h2><span>拜访斯内普与邓布利多，也走进四个学院的休息室。</span></div><div id="house-destinations"></div><p class="location-note">学院位置参考原著与官方补充设定；人物与场景依照参考图原创建模。在城堡上点击入口，镜头会带你靠近并进入。楼层关系参考原著，外部入口在原创城堡中做了艺术化布局。</p></dialog>
-<section id="hall-ui" hidden aria-label="礼堂漫游">
-<div class="hall-heading"><p>HOGWARTS / THE GREAT HALL</p><h2>大礼堂<span>万圣夜的盛宴</span></h2></div>
-<button id="hall-exit" class="hall-exit">← 返回城堡</button>
-<div class="hall-bottom"><div class="hall-themes" aria-label="礼堂氛围"><button data-hall-theme="classic">经典宴会</button><button data-hall-theme="christmas" aria-pressed="true">圣诞盛宴</button><button data-hall-theme="halloween">万圣节</button></div><div class="hall-controls"><button id="hall-look-up">仰望烛海</button><span></span><button id="hall-reset">回到入口</button><span></span><button id="hall-animation" aria-pressed="true">暂停魔法</button></div><p>拖动环顾 · W A S D / 方向键移动 · 点击物品探索</p></div>
-<div class="walk-pad" aria-label="移动方向"><button data-walk="KeyW" aria-label="向前移动">↑</button><button data-walk="KeyA" aria-label="向左移动">←</button><button data-walk="KeyS" aria-label="向后移动">↓</button><button data-walk="KeyD" aria-label="向右移动">→</button></div>
-<div id="hall-object-info" class="hall-object-info" hidden role="status"><button id="hall-info-close" aria-label="关闭物品说明">×</button><h3 id="hall-object-title"></h3><p id="hall-object-description"></p></div>
-</section><div id="loading"><div class="loading-mark">H</div><p>正在唤醒雪山中的城堡</p><span>雕琢石墙 · 点亮群塔</span></div>
-<dialog id="reference-dialog"><button id="close-reference" class="close" aria-label="关闭参考图">×</button><img src="/reference.png" alt="用户提供的霍格沃茨冬日城堡参考图"/><h2>从一帧画面，到一座可探索的世界。</h2><p>保留尖塔群的高低关系、冷灰石材与覆雪氛围。依据参考图原创建模，背面与遮挡部分为合理补全，建筑名称用于本场景导览。</p></dialog><script type="module" src="/src/main.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover" />
+    <meta name="theme-color" content="#111e27" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 60'%3E%3Cpath d='M26 1 50 15v30L26 59 2 45V15Z' fill='%23142232' stroke='%23e8c486' stroke-width='2'/%3E%3Cpath fill='none' stroke='%23f3d69a' stroke-width='2' d='M10 44V31l5-10 5 10v13M33 44V31l5-10 5 10v13M20 42V23l6-13 7 13v19M11 31h8m14 0h9M20 23h12M23 44v-8l3-3 4 3v8'/%3E%3C/svg%3E"
+    />
+    <meta name="description" content="从黑湖乘提灯小船入学，沿覆雪的石阶抵达大礼堂，在冬日、暮色与星夜中探索城堡。" />
+    <title>霍格沃茨 · 冬日 | Hogwarts in Winter</title>
+  </head>
+  <body>
+    <div id="scene" aria-label="可交互的三维霍格沃茨雪景"></div>
+    <div id="castle-portals" aria-label="城堡实景入口"></div>
+    <div id="passage-veil" aria-hidden="true"><span></span><strong></strong></div>
+    <div class="vignette"></div>
+    <header>
+      <button class="brand" aria-label="回到冬日城堡" title="回到冬日城堡">
+        <svg viewBox="0 0 52 60" aria-hidden="true" class="crest">
+          <path d="M26 1 50 15v30L26 59 2 45V15Z" />
+          <path d="M11 44V31m8 14V31m14 14V31m8 13V31M9.5 31h11L15 20Zm22 0h11L37 20ZM21 28V22h10v6M20 22h12L26 9Z" />
+          <path d="M11 44h8v-9l7-6 7 6v9h8M23 46v-7q0-2 3-4 3 2 3 4v7M15 34v3m22-3v3M26 24v2M26 7v2m-11 9v2m22-2v2" />
+        </svg>
+        <span>霍格沃茨<small>HOGWARTS IN WINTER</small></span>
+      </button>
+      <div class="sky-times" role="group" aria-label="城堡光照时段">
+        <button aria-keyshortcuts="1" title="冬日（1）" data-light="day" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 1v22M2.5 6.5l19 11M2.5 17.5l19-11M9 3l3 3 3-3M9 21l3-3 3 3M2.8 10.2 7 9 5.9 4.9m12.2 14.2L17 15l4.2-1.2M2.8 13.8 7 15l-1.1 4.1M18.1 4.9 17 9l4.2 1.2"
+            /></svg
+          >冬日
+        </button>
+        <button aria-keyshortcuts="2" title="暮色（2）" data-light="dusk" aria-pressed="false">
+          <svg viewBox="0 0 28 24" aria-hidden="true">
+            <path
+              d="M1.5 16h25M7.5 16a6.5 6.5 0 0 1 13 0M14 3v3M5.5 6l2.1 2.2M22.5 6l-2.1 2.2M1.5 11l2 .8M26.5 11l-2 .8M4 20h20"
+            /></svg
+          >暮色
+        </button>
+        <button aria-keyshortcuts="3" title="夜景（3）" data-light="night" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M13.5 2.3A9.9 9.9 0 1 0 21.7 16 8.8 8.8 0 0 1 13.5 2.3Z" /></svg
+          >夜景
+        </button>
+      </div>
+    </header>
+    <div class="arrival-invite">
+      <nav id="interior-links" aria-label="进入城堡">
+        <button id="quick-hall" data-enter="hall">
+          <svg viewBox="0 0 22 24" aria-hidden="true">
+            <path d="M2 22h18M4 22V11q0-5 7-9 7 4 7 9v11M7 22V11q0-3 4-5 4 2 4 5v11M11 6v16m-2-6v1" /></svg
+          >大礼堂
+        </button>
+        <button id="quick-potions" data-enter="potions">魔药教室</button>
+        <button id="quick-houses" aria-haspopup="dialog" aria-controls="house-dialog">
+          学院宿舍<svg viewBox="0 0 18 18" aria-hidden="true"><path d="m4 7 5 5 5-5" /></svg>
+        </button>
+      </nav>
+      <button id="arrival-start">
+        乘提灯小船入学<svg viewBox="0 0 18 18" aria-hidden="true"><path d="m6 3 6 6-6 6" /></svg>
+      </button>
+    </div>
+    <div class="atlas-dock" role="group" aria-label="探索工具">
+      <div class="view-stepper">
+        <button id="view-previous" title="上一个观景点（←）" aria-label="上一个观景点">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8" /></svg>
+        </button>
+        <output id="view-count" aria-label="当前观景点">1 / 6</output>
+        <button id="view-next" title="下一个观景点（→）" aria-label="下一个观景点">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
+        </button>
+      </div>
+      <button id="tour-toggle" aria-pressed="false" title="自动漫游">
+        <svg viewBox="0 0 22 24" aria-hidden="true">
+          <path class="play" d="M5 3.7 18 12 5 20.3Z" />
+          <path class="pause" d="M7 5v14m8-14v14" /></svg
+        ><span>漫游</span>
+      </button>
+      <button id="atlas-toggle" aria-expanded="false" aria-controls="atlas-panel">探索</button>
+      <button id="hud-hide" aria-keyshortcuts="H" title="隐藏界面（H）" aria-label="隐藏界面">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M1.7 12S6 5.4 12 5.4 22.3 12 22.3 12 18 18.6 12 18.6 1.7 12 1.7 12Z" />
+          <circle cx="12" cy="12" r="3.1" />
+        </svg>
+      </button>
+      <button id="fullscreen-btn" aria-keyshortcuts="F" title="全屏（F）" aria-label="进入全屏">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="expand" d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" />
+          <path class="shrink" d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6" />
+        </svg>
+      </button>
+    </div>
+    <button id="hud-restore" hidden aria-label="显示界面" title="显示界面（H）">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M1.7 12S6 5.4 12 5.4 22.3 12 22.3 12 18 18.6 12 18.6 1.7 12 1.7 12Z" />
+        <circle cx="12" cy="12" r="3.1" />
+      </svg>
+    </button>
+    <div id="view-fade" aria-hidden="true"></div>
+    <output id="snapshot-note" role="status" hidden></output>
+    <section id="atlas-panel" hidden aria-label="探索面板">
+      <div class="atlas-title">
+        <h2>探索城堡</h2>
+        <button id="atlas-close" aria-label="关闭探索面板">×</button>
+      </div>
+      <div class="atlas-actions">
+        <button id="house-nav" aria-haspopup="dialog" aria-controls="house-dialog">城堡导览</button>
+        <button id="enter-hall" data-enter="hall">进入礼堂</button>
+        <button id="first-flight-btn">第一视角飞行</button>
+        <button id="environment-btn" aria-expanded="false">环境设置</button>
+        <button id="sound-toggle" aria-pressed="false" aria-keyshortcuts="M" title="切换声音（M）">声音：关</button>
+        <button id="reference-btn">参考原图</button>
+        <button id="snapshot-btn" aria-keyshortcuts="P" title="保存不含界面的画面（P）">保存画面</button>
+        <button id="explore-mobile" aria-expanded="false" aria-controls="object-list">建筑目录</button>
+      </div>
+      <aside class="explorer"><div id="object-list"></div></aside>
+      <div class="view-toolbar" aria-label="视角工具栏">
+        <button class="active" data-view="overview">
+          <svg viewBox="0 0 24 24"><path d="m3 9 9-6 9 6v10H3ZM8 19v-7h8v7" /></svg><span>全景</span>
+        </button>
+        <button data-view="lakeside">
+          <svg viewBox="0 0 24 24"><path d="M2 18q3-4 6 0t6 0t6 0M3 13h18M8 13V7l4-4 4 4v6" /></svg><span>湖畔</span>
+        </button>
+        <button data-view="map">
+          <svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16" /></svg><span>地图</span>
+        </button>
+        <button data-view="courtyard">
+          <svg viewBox="0 0 24 24"><path d="M4 21V8l4-5 4 5v13M12 21V11l4-5 4 5v10M2 21h20M7 11h2m6 3h2" /></svg
+          ><span>庭院</span>
+        </button>
+        <button data-view="village">
+          <svg viewBox="0 0 24 24"><path d="m3 10 6-6 6 6v10H3ZM7 20v-6h4v6m4 0h6V10l-6-6-3 3M4 9V5" /></svg
+          ><span>霍格莫德</span>
+        </button>
+        <button data-view="flight">
+          <svg viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8Zm8 2L21 3" /></svg><span>飞览</span>
+        </button>
+        <button id="snow-btn" aria-pressed="true">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4m10 14-1-4 4-1M4 14l4 1-1 4m10-14-1 4 4 1"
+            /></svg
+          ><span>飘雪中</span>
+        </button>
+        <button id="reset-btn" aria-label="重置视角">
+          <svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 8M3 4v6h6" /></svg>
+        </button>
+      </div>
+    </section>
+
+    <div id="hover-label" role="status"></div>
+    <section id="detail" class="panel detail" hidden aria-label="建筑详细信息">
+      <button class="close" id="close-detail" aria-label="关闭详情">×</button
+      ><span class="section-label" id="detail-category"></span>
+      <h2 id="detail-title"></h2>
+      <p class="detail-en" id="detail-en"></p>
+      <div id="detail-entries">
+        <button id="detail-enter-hall" class="primary" data-enter="hall" hidden>进入大礼堂 <span>↗</span></button>
+        <button id="detail-enter-room" class="primary" data-enter="" hidden></button>
+        <button id="detail-guide" class="primary" aria-haspopup="dialog" aria-controls="house-dialog" hidden>
+          选择城堡室内地点 <span>↗</span>
+        </button>
+      </div>
+      <p id="detail-desc"></p>
+      <dl id="detail-meta"></dl>
+      <button id="detail-view-pitch" class="primary" hidden>球场内观 <span>↗</span></button>
+      <button id="inspect-btn" class="primary">单体鉴赏 <span>↗</span></button>
+      <button id="return-btn" class="text-button" hidden>返回完整场景</button>
+    </section>
+    <section id="environment" class="panel environment" hidden aria-label="环境设置">
+      <div class="panel-heading">
+        环境氛围<button class="close" id="close-environment" aria-label="关闭环境设置">×</button>
+      </div>
+      <label for="snow-density">风雪强度 <span id="snow-value">35%</span></label
+      ><input id="snow-density" type="range" min="0" max="100" value="35" /><label
+        class="switch-label"
+        for="motion-toggle"
+        >环境动画<input id="motion-toggle" type="checkbox" checked
+      /></label>
+      <p>暂停动画后仍可拖动视角、切换时段。</p>
+    </section>
+    <footer>
+      <section class="intro">
+        <p id="view-en">The castle</p>
+        <h1 id="view-title">冬日城堡</h1>
+        <div class="controls-hint">拖动环顾 · 点击光点进入</div>
+      </section>
+    </footer>
+    <div id="outdoor-walk" class="walk-pad" hidden aria-label="街道行走方向">
+      <button data-step="KeyW" aria-label="向前走">↑</button>
+      <button data-step="KeyA" aria-label="向左走">←</button>
+      <button data-step="KeyS" aria-label="向后走">↓</button>
+      <button data-step="KeyD" aria-label="向右走">→</button>
+    </div>
+    <div id="arrival-fade" aria-hidden="true"></div>
+    <section id="arrival-panel" hidden aria-label="提灯抵达旅程">
+      <p>THE FIRST ARRIVAL</p>
+      <h2 id="arrival-stage"></h2>
+      <progress id="arrival-progress" max="1" value="0" aria-label="抵达进度"></progress>
+      <div>
+        <button id="arrival-pause" aria-pressed="false">暂停旅程</button>
+        <button id="arrival-next">跳过当前路段</button>
+        <button id="arrival-cancel">退出旅程</button>
+      </div>
+      <small>黑湖 → 船屋 → 临湖石阶 → 大礼堂<span class="keyboard-hint"> · Esc 退出</span></small>
+    </section>
+    <section id="room-ui" hidden aria-label="城堡室内漫游">
+      <div class="room-heading">
+        <p id="room-location"></p>
+        <h2 id="room-name"></h2>
+        <span id="room-subtitle"></span>
+      </div>
+      <button id="room-exit" class="hall-exit">← 返回城堡</button>
+      <div class="hall-bottom">
+        <div class="hall-controls">
+          <button id="room-switch" aria-haspopup="dialog" aria-controls="house-dialog">切换地点</button><span></span
+          ><button id="room-reset">回到入口</button><span></span
+          ><button id="room-animation" aria-pressed="true">暂停氛围</button>
+        </div>
+        <p>拖动环顾 · <span class="keyboard-hint">WASD / </span>方向键移动 · 点击物品探索</p>
+      </div>
+      <div class="walk-pad" aria-label="场景移动方向">
+        <button data-room-walk="KeyW" aria-label="场景向前移动">↑</button>
+        <button data-room-walk="KeyA" aria-label="场景向左移动">←</button>
+        <button data-room-walk="KeyS" aria-label="场景向后移动">↓</button>
+        <button data-room-walk="KeyD" aria-label="场景向右移动">→</button>
+      </div>
+      <div id="room-item" class="hall-object-info" hidden role="status">
+        <button id="room-item-close" aria-label="关闭人物与物品说明">×</button>
+        <h3></h3>
+        <p></p>
+        <button id="room-item-focus">放大查看</button>
+      </div>
+    </section>
+    <dialog id="house-dialog" aria-labelledby="house-dialog-title">
+      <button id="house-close" class="close" aria-label="关闭城堡导览">×</button>
+      <div class="house-dialog-intro">
+        <p>INSIDE HOGWARTS</p>
+        <h2 id="house-dialog-title">城堡导览</h2>
+      </div>
+      <div id="house-destinations">
+        <section id="school-rooms" aria-labelledby="school-title">
+          <h3 id="school-title">礼堂与教学区</h3>
+          <div class="room-choices"></div>
+        </section>
+        <section id="house-rooms" aria-labelledby="houses-title">
+          <h3 id="houses-title">学院宿舍 <small>公共休息室</small></h3>
+          <div class="room-choices"></div>
+        </section>
+      </div>
+      <details id="location-notes">
+        <summary>地点介绍与位置依据</summary>
+      </details>
+    </dialog>
+    <section id="hall-ui" hidden aria-label="礼堂漫游">
+      <div class="hall-heading">
+        <p>HOGWARTS / THE GREAT HALL</p>
+        <h2>大礼堂<span>万圣夜的盛宴</span></h2>
+      </div>
+      <button id="hall-exit" class="hall-exit">← 返回城堡</button>
+      <div class="hall-bottom">
+        <div class="hall-themes" aria-label="礼堂氛围">
+          <button data-hall-theme="classic">经典宴会</button>
+          <button data-hall-theme="christmas" aria-pressed="true">圣诞盛宴</button>
+          <button data-hall-theme="halloween">万圣节</button>
+        </div>
+        <div class="hall-controls">
+          <button id="hall-switch" aria-haspopup="dialog" aria-controls="house-dialog">切换地点</button><span></span>
+          <button id="hall-look-up">仰望烛海</button><span></span><button id="hall-reset">回到入口</button><span></span
+          ><button id="hall-animation" aria-pressed="true">暂停魔法</button>
+        </div>
+        <p>拖动环顾 · W A S D / 方向键移动 · 点击物品探索</p>
+      </div>
+      <div class="walk-pad" aria-label="移动方向">
+        <button data-walk="KeyW" aria-label="向前移动">↑</button>
+        <button data-walk="KeyA" aria-label="向左移动">←</button>
+        <button data-walk="KeyS" aria-label="向后移动">↓</button>
+        <button data-walk="KeyD" aria-label="向右移动">→</button>
+      </div>
+      <div id="hall-object-info" class="hall-object-info" hidden role="status">
+        <button id="hall-info-close" aria-label="关闭物品说明">×</button>
+        <h3 id="hall-object-title"></h3>
+        <p id="hall-object-description"></p>
+      </div>
+    </section>
+    <div id="loading">
+      <svg viewBox="0 0 52 60" aria-hidden="true" class="crest">
+        <path d="M26 1 50 15v30L26 59 2 45V15Z" />
+        <path d="M11 44V31m8 14V31m14 14V31m8 13V31M9.5 31h11L15 20Zm22 0h11L37 20ZM21 28V22h10v6M20 22h12L26 9Z" />
+        <path d="M11 44h8v-9l7-6 7 6v9h8M23 46v-7q0-2 3-4 3 2 3 4v7M15 34v3m22-3v3M26 24v2M26 7v2m-11 9v2m22-2v2" />
+      </svg>
+      <p>霍格沃茨</p>
+      <span>正在点亮冬日城堡</span>
+    </div>
+    <dialog id="reference-dialog">
+      <button id="close-reference" class="close" aria-label="关闭参考图">×</button
+      ><img alt="用户提供的霍格沃茨冬日城堡参考图" />
+      <h2>场景参考图</h2>
+      <p>
+        保留尖塔群的高低关系、冷灰石材与覆雪氛围。依据参考图原创建模，背面与遮挡部分为合理补全，建筑名称用于本场景导览。
+      </p>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/exploration-ui.js"></script>
+  </body>
+</html>

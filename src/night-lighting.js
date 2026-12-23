@@ -1,45 +1,184 @@
 import * as T from 'three';
-import {castleStairs} from './layout.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { castleStairs, highStreet, grounds, stairTurns } from './layout.js';
 
-export function createNightLighting(scene, buildings) {
-  const group = new T.Group(); scene.add(group);
-  const glowCanvas = document.createElement('canvas'); glowCanvas.width = glowCanvas.height = 64;
-  const ctx = glowCanvas.getContext('2d'), gradient = ctx.createRadialGradient(32,32,0,32,32,32);
-  gradient.addColorStop(0,'#fff4cf'); gradient.addColorStop(.12,'#ffd489'); gradient.addColorStop(.35,'#ffab4538'); gradient.addColorStop(1,'#ffab4500');
-  ctx.fillStyle=gradient; ctx.fillRect(0,0,64,64);
-  const glowMap=new T.CanvasTexture(glowCanvas), flames=[];
-  const brass=new T.MeshStandardMaterial({color:0x66503a,metalness:.65,roughness:.5});
-  const flameMaterial=new T.MeshBasicMaterial({color:0xffd898,toneMapped:false});
-  function lamp(x,y,z,owner) {
-    const lantern=new T.Group(); lantern.position.set(x,y,z); group.add(lantern);
-    const pole=new T.Mesh(new T.CylinderGeometry(.055,.09,1.45,6),brass); pole.position.y=.72; lantern.add(pole);
-    const cap=new T.Mesh(new T.ConeGeometry(.28,.25,4),brass); cap.position.y=1.95; lantern.add(cap);
-    const flame=new T.Mesh(new T.SphereGeometry(.13,8,6),flameMaterial); flame.scale.y=1.6; flame.position.y=1.65; lantern.add(flame);
-    const halo=new T.Sprite(new T.SpriteMaterial({map:glowMap,color:0xffd69a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false})); halo.position.y=1.65; halo.scale.setScalar(2.1); lantern.add(halo);
-    flames.push({lantern,halo,owner});
-  }
-  for(let x=-6;x<=18;x+=4)for(const z of [16.7,21.3])lamp(x,1,z,'bridge');
-  for(let x=21;x<=49;x+=7)lamp(x,1,26.8,'courtyard');
-  lamp(32,1,36.5,'gate');lamp(40,1,36.5,'gate');
-  const route=castleStairs;
-  for(let j=1;j<route.length;j++)for(let k=0;k<4;k++){const a=new T.Vector3(...route[j-1]),b=new T.Vector3(...route[j]),p=a.clone().lerp(b,k/4),side=new T.Vector3(b.z-a.z,0,a.x-b.x).normalize().multiplyScalar(1.7);lamp(p.x+side.x,p.y+.35,p.z+side.z,'boathouse');}
-  for(const x of [-45.3,-30.7])for(const z of [58,64,70])lamp(x,-23.6,z,'boathouse');
-  const lights=[[-34,6,25,170,22,'hall'],[-23,7,8,100,22,'astronomy'],[36,5,38,150,20,'gate'],[7,4,19,95,19,'bridge'],[-38,-19,56,130,22,'boathouse']].map(([x,y,z,power,distance,owner])=>{
-    const light=new T.PointLight(0xffbd70,0,distance,2);light.position.set(x,y,z);group.add(light);return{light,power,owner};
-  });
-  const moonCanvas=document.createElement('canvas');moonCanvas.width=moonCanvas.height=128;
-  const mc=moonCanvas.getContext('2d'), haze=mc.createRadialGradient(64,64,13,64,64,64);
-  haze.addColorStop(0,'#b9cfff65');haze.addColorStop(1,'#b9cfff00');mc.fillStyle=haze;mc.fillRect(0,0,128,128);
-  mc.fillStyle='#dce4ee';mc.beginPath();mc.arc(64,64,14,0,Math.PI*2);mc.fill();
-  mc.fillStyle='#8495aa45';for(let i=0;i<12;i++){mc.beginPath();mc.arc(64+Math.sin(i*8)*9,64+Math.cos(i*5)*10,1+i%3,0,Math.PI*2);mc.fill();}
-  const moon=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(moonCanvas),fog:false,transparent:true,depthWrite:false,toneMapped:false}));
-  moon.position.set(-100,120,-360);moon.scale.set(75,75,1);scene.add(moon);
-  let strength=0;
-  return {
-    setLight(mode){strength=mode==='night'?1:mode==='dusk'?.5:0;group.visible=strength>0;moon.visible=mode==='night';},
-    update(t,isolated){group.visible=strength>0&&!isolated;moon.visible=strength===1&&!isolated;
-      for(const [i,{lantern,halo,owner}]of flames.entries()){lantern.visible=buildings.get(owner).visible;halo.material.opacity=strength*(.72+Math.sin(t*2.1+i*1.7)*.08);}
-      for(const {light,power,owner}of lights)light.intensity=buildings.get(owner).visible?power*strength:0;
+// All the brass frames are one batch. The second batch shares one HDR light
+// material and the third draws a soft halo at the actual wick of each lamp.
+export function createNightLighting(scene) {
+  const group = new T.Group();
+  group.name = 'Lantern walk';
+  scene.add(group);
+  const brass = new T.MeshStandardMaterial({ color: 0x594635, metalness: 0.55, roughness: 0.47 });
+  const fire = new T.MeshBasicMaterial({ color: new T.Color(6, 2.55, 0.68), toneMapped: false });
+  const iron = [],
+    wicks = [],
+    centers = [];
+  function lamp(x, y, z, scale = 1) {
+    function piece(parts, bottom, top, h, level, sides = 6, dx = 0, dz = 0) {
+      const geo = new T.CylinderGeometry(top * scale, bottom * scale, h * scale, sides);
+      geo.translate(x + dx * scale, y + scale * level, z + dz * scale);
+      parts.push(geo);
     }
+    piece(iron, 0.13, 0.085, 1.58, 0.77);
+    piece(iron, 0.22, 0.18, 0.15, 0.075);
+    piece(iron, 0.15, 0.27, 0.17, 1.56);
+    piece(wicks, 0.196, 0.232, 0.5, 1.87);
+    for (let i = 0; i < 6; i++)
+      piece(
+        iron,
+        0.019,
+        0.016,
+        0.55,
+        1.87,
+        4,
+        Math.sin((i * Math.PI) / 3) * 0.223,
+        Math.cos((i * Math.PI) / 3) * 0.223
+      );
+    piece(iron, 0.32, 0.27, 0.1, 2.14);
+    piece(iron, 0.285, 0.03, 0.28, 2.314);
+    piece(iron, 0.047, 0.011, 0.22, 2.47);
+    centers.push(x, y + 1.87 * scale, z);
+  }
+  for (let i = 0; i <= 4; i++) for (const z of [16.7, 21.3]) lamp(-8 + 6.75 * i, 1.12, z, 1.17);
+  for (let x = 21; x <= 49; x += 7) lamp(x, 1, 26.8);
+  lamp(32, 1, 36.5, 1.32);
+  lamp(40, 1, 36.5, 1.32);
+  for (let j = 1; j < castleStairs.length; j++) {
+    const a = new T.Vector3(...castleStairs[j - 1]),
+      b = new T.Vector3(...castleStairs[j]);
+    if (a.y === b.y) continue;
+    const count = a.distanceTo(b) > 12 ? 3 : 1;
+    for (let k = 0; k < count; k++) {
+      const p = a.clone().lerp(b, (k + 0.5) / count);
+      lamp(p.x, p.y - 0.052, p.z + 1.154, 1.03);
+    }
+  }
+  for (const x of [-45.4, -30.6]) for (const z of [58, 64, 70]) lamp(x, -23.63, z, 0.87);
+  for (const x of [-38.4, -29.7]) lamp(x, 0.18, 25.8, 1.21);
+  for (const x of [-44.1, -31.9]) lamp(x, -24, 55.3, 1.15);
+  for (const z of [5.3, -2.8, -13.5, -22.5]) for (const x of [26.05, 35.37]) lamp(x, 0.916, z, 1.16);
+  for (const x of [25.2, 30.8]) lamp(x, 0.72, -25.4, 1.45);
+  const villageLamps = [];
+  for (let i = 0; i < 10; i++) {
+    const z = 216 + i * 7.1 + (i === 6 ? 3.58 : 0);
+    const x = highStreet(z) + (i % 2 ? 4.1 : -4.1) - (i === 8 ? 1.62 : 0);
+    lamp(x, -3.96, z, 1.36);
+    villageLamps.push([x, -0.85, z, 47, 12]);
+  }
+  for (const [parts, material] of [
+    [iron, brass],
+    [wicks, fire],
+  ]) {
+    const result = new T.Mesh(mergeGeometries(parts), material);
+    result.receiveShadow = material === brass;
+    group.add(result);
+    for (const geo of parts) geo.dispose();
+  }
+  const points = new T.BufferGeometry();
+  points.setAttribute('position', new T.Float32BufferAttribute(centers, 3));
+  const uniforms = { phase: { value: 0 }, heat: { value: 1 }, size: { value: 1 } };
+  const material = new T.ShaderMaterial({
+    transparent: true,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+    uniforms,
+    vertexShader: `
+      uniform float phase, size;
+      varying float pulse;
+      void main() {
+        pulse=.95+.055*sin(phase*3.5+position.x*3.1+position.z);
+        vec4 v=modelViewMatrix*vec4(position,1.);
+        gl_PointSize=clamp(4.5*size/max(-v.z,.2),3.,210.);
+        v.z+=.28;
+        gl_Position=projectionMatrix*v;
+      }`,
+    fragmentShader: `
+      varying float pulse;uniform float heat;
+      void main(){
+        float r=length(gl_PointCoord-.5);
+        float lum=(exp(-14.*r)+.084*exp(-6.*r))*(1.-smoothstep(.3,.5,r));
+        gl_FragColor=vec4(vec3(1.,.445,.12)*heat,lum*pulse);
+      }`,
+  });
+  group.add(new T.Points(points, material));
+  const castleLights = [
+    [-34, 5, 27, 90, 15],
+    [-23, 9, 10, 128, 21],
+    [36, 4, 38, 85, 17],
+    [5, 4, 19, 62, 19],
+    [-38, -19, 54, 110, 18],
+    [-39, -12, 40, 72, 15],
+    [28, 39, -30, 85, 10],
+  ];
+  // At the pier cut, borrow the lighting slots for the far towers.
+  const stairLights = [
+    castleLights[0],
+    ...stairTurns.map(({ lamp }) => [...lamp, 10.8, 6.9]),
+    castleLights[4],
+    castleLights[5],
+    castleLights[1],
+  ];
+  const courtyardLights = [
+    [30.5, 3.24, -9.5, 109, 12],
+    [28, 4.8, -24.1, 128, 13],
+    [26, 2.91, 5.35, 59, 11],
+    [35.33, 2.91, 5.35, 59, 11],
+    [26.05, 2.91, -3, 72, 14],
+    [35.37, 2.91, -3, 81, 14],
+    [33, 3.75, -16, 85, 14],
+  ];
+  const hutLights = [
+    [-83, 0.73, -30.42, 18.7, 6.88],
+    [-89, 0.56, -29.7, 6, 11],
+    [-84, 2.42, -38, 18, 7.32],
+    ...castleLights.slice(3),
+  ];
+  const pitchLights = Array.from({ length: 7 }, (_, i) => {
+    const a = (i * Math.PI) / 3,
+      [x, y, z] = grounds.quidditch;
+    return i === 6 ? [x, y + 23, z, 520, 48] : [x + Math.cos(a) * 20.2, y + 9, z + Math.sin(a) * 29.6, 295, 26];
+  });
+  const villageLights = [...villageLamps.slice(4), [-211, 0.27, 254, 28, 11]];
+  // Seven reusable sources serve all three neighbourhoods. The lights remain
+  // attached while inspecting a model, preventing a new shader permutation.
+  const lights = castleLights.map(() => {
+    const light = new T.PointLight(0xffad5d, 0, 15);
+    scene.add(light);
+    return light;
+  });
+  return {
+    update(t, isolated, weights, camera, renderer, onFoot) {
+      group.visible = !isolated;
+      const { x, y, z } = weights;
+      const strength = 0.29 * x + 0.67 * y + z;
+      uniforms.phase.value = t;
+      uniforms.heat.value = 0.94 + 1.14 * strength;
+      uniforms.size.value = (renderer.domElement.height * 0.5) / Math.tan((camera.fov * Math.PI) / 360);
+      fire.color.setRGB(7.6, 3.42, 0.82).multiplyScalar(0.84 + strength * 0.37);
+      const p = camera.position;
+      const street = p.x < -105 && p.z > 125;
+      const court = p.x > 19 && p.x < 48 && p.z < 20 && p.z > -36 && p.y < 24;
+      const hut = p.x < -62 && p.z < -5 && p.z > -72 && p.y < 22;
+      const sources = onFoot
+        ? stairLights
+        : street
+          ? villageLights
+          : p.x > 87 && p.z < 51
+            ? pitchLights
+            : court
+              ? courtyardLights
+              : hut
+                ? hutLights
+                : castleLights;
+      for (let i = 0; i < lights.length; i++) {
+        const [lx, ly, lz, power, radius] = sources[i],
+          light = lights[i];
+        light.position.set(lx, ly, lz);
+        light.intensity = isolated
+          ? 0
+          : power * (court ? 0.38 + strength * 0.83 : street ? 0.29 + strength * 0.82 : strength);
+        light.distance = radius;
+      }
+    },
   };
 }

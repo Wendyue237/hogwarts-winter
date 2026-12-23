@@ -31,3 +31,10 @@ test('large and diagonal steps cannot pass through Christmas trees',()=>{
   const slide=moveWithCollision({x:15.5,z:14},-3,-3,'christmas');
   assert(slide.x<14 && Math.hypot(slide.x-15.5,slide.z-12)>=1.45);
 });
+
+test('a long stride stops at the register while visitors can pass down the center aisle', () => {
+  const blocked = moveWithCollision({x: -1.65, z: 16}, 0, -14);
+  assert.ok(blocked.z > 9 && blocked.z < 9.5);
+  const aisle = moveWithCollision({x: 0, z: 16}, 0, -14);
+  assert.ok(Math.abs(aisle.z - 2) < 1e-8);
+});

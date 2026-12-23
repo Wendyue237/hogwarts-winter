@@ -1,89 +1,67 @@
 # 霍格沃茨 · 冬日
 
-根据提供的霍格沃茨冬景图，使用 Three.js 原创建模的交互式网页。模型为艺术化重建，并非影视原始资产；背面、遮挡部分与石桥按场景需要补全。
+[在线游览](https://wendyue237.github.io/hogwarts-winter/)　·　[下载离线版 ZIP](https://wendyue237.github.io/hogwarts-winter/hogwarts-winter-offline.zip)
 
-## 打开
+沿黑湖看雪落在塔尖上，等城堡亮灯，再乘一艘提灯小船去礼堂。主城、庭院、村庄、球场和室内均由 Three.js 实时渲染。建筑依据提供的冬景参考图重新建模，背面、桥梁和部分空间按游览需要补全。
 
-双击本目录的 `启动霍格沃茨.command`，然后访问 http://127.0.0.1:5175 。
+## 打开与游览
 
-有 Node.js 的环境也可以运行：
+- **离线游览**　下载并解压上方的 ZIP，双击 `霍格沃茨·冬日.html` 即可离线游览。三维画面需要 WebGL 2，如果浏览器无法创建 WebGL 2 上下文，会打开场景参考图册。
+- **从源码启动**　已有依赖时可双击 `启动霍格沃茨.command`，然后访问 [本机 5175 端口](http://127.0.0.1:5175/)。首次安装见下方命令。
+- **第一次游览**　用右上角的「暮色」看黑湖倒影，再点「乘提灯小船入学」。行程从黑湖经船屋、临湖石阶到大礼堂，约一分钟，可以暂停或跳过当前路段。退出会恢复出发前的视角和光线。系统启用减少动态效果时，镜头过渡及乘船各段会缩短。
+- **六处取景**　用画面下方的前后箭头切换全景、湖畔、地图、庭院、霍格莫德和飞览。「漫游」自动依次游览，拖动画面即可接管镜头。地图上的地点名可点选。球场在城堡东侧空地。
+- **城堡内部**　点左上角「大礼堂」或「魔药教室」直接进入。点「学院宿舍」可选格兰芬多、斯莱特林、赫奇帕奇、拉文克劳的公共休息室。点「探索 → 城堡导览」查看全部七处室内，包括邓布利多办公室。点任意地点的实景图或名称即可前往。
+- **室内漫游**　用「切换地点」在七处室内直接往返，「返回城堡」回到出发处。点击陈设可查看说明。大礼堂可切换经典宴会、圣诞盛宴与万圣节，仰望烛海或在名册上留名，名册保存在当前浏览器中。
+- **建筑细节**　点金色光点直接进屋。点击建筑或打开「探索 → 建筑目录」可在 20 个条目间选择、阅读介绍并进入单体鉴赏。主塔、拉文克劳塔、礼堂等建筑也可以从介绍里前往对应的室内地点。「参考原图」随当前地点切换。
+- **光影与声音**　「探索 → 环境设置」调整雪量和环境动画。按 `M` 或在「探索」中打开声音，风声会随飞行速度变化，木码头、石阶、雪路与地毯各有脚步声。在船上举起提灯会听到岸边的回铃。「探索」也可保存无界面的 PNG。原始素材和参考图随离线版本一同打包。
+
+## 操作
+
+| 场景 | 键盘、鼠标与触屏 |
+| --- | --- |
+| 外景 | 拖动观察，滚轮或双指缩放。左右方向键切换取景，`1`、`2`、`3` 依次切换冬日、暮色、夜景 |
+| 庭院和霍格莫德 | 拖动原地转身，`W A S D` 步行。手机可长按方向键移动 |
+| 礼堂和其他室内 | 拖动环顾，`W A S D` 或方向键移动，触屏可长按方向键。点选物品后可关闭说明继续走动 |
+| 探索 → 第一视角飞行 | 扫帚、夜骐、龙和猫头鹰可随时切换。拖动转向，`W S` 前后，`A D` 横移，`Q E` 下降和上升，`Shift` 加速。手机使用下方飞行键 |
+| 取景与返回 | `H` 隐藏或恢复界面，`P` 保存画面，`F` 切换全屏。`R` 回到外景全景或室内入口，`Esc` 逐层关闭面板、停止当前游览或返回外景 |
+
+## 本机开发与构建
 
 ```sh
 npm install
 npm run dev -- --port 5175
 ```
 
-## 操作
+```sh
+npm test
+npm run build
+npm run build:offline
+```
 
-- 拖动：环绕观察；右键拖动：平移；滚轮或双指：缩放。
-- 点击城堡上的礼堂、学院入口标记：镜头沿曲线路径靠近入口，再衔接室内前推；返回时沿原路径拉远。
-- 点击建筑或左侧目录：高亮建筑、镜头拉近、查看材质与结构介绍。
-- 单体鉴赏：隐藏其余建筑，独立观察选中模型；可返回完整场景。
-- 全景 / 庭院 / 飞览：切换观察方式；拖动会停止自动飞览。
-- 环境：冬日、暮色、月夜，雪量和环境动画开关。
-- 支持原图对照、全屏、重置视角，Esc 或 R 返回全景。
+网页版本输出到 `dist/`，通过静态服务器访问。独立版本输出到 `dist-offline/霍格沃茨·冬日.html`，可复制到其他电脑直接打开。使用 `node scripts/build-offline.mjs <输出文件路径>` 可自定义输出位置。
 
-## 进入大礼堂
+## 场景结构
 
-点击右上角「进入礼堂」，或选择「大礼堂」后点击「进入大礼堂」。室内包含四列宴席长桌、彩绘高窗、360 支悬浮蜡烛、南瓜灯与星空穹顶。
+- `src/main.js`、`winter-views.js`、`exploration-ui.js` 负责渲染循环、横竖屏构图、游览和面板。标注与单体镜头在 `grounds-labels.js`、`winter-gallery.js`。
+- `world.js`、`gothic-surfaces.js`、`highlands.js`、`winter-surfaces.js` 构建城堡、石窗、山体、积雪和岩壁。近景松树与山林在 `lake-firs.js`、`spruces.js`。
+- `winter-sky.js`、`night-lighting.js`、`winter-weather.js` 和 `winter-optics.js` 处理天空、日照、灯火、飘雪、雾、景深与辉光。硬件不支持浮点渲染目标时走直接渲染路径。`resolution-budget.js` 根据持续帧耗时调整渲染分辨率。
+- `black-lake.js`、`lake-boats.js`、`landing-details.js`、`arrival-route.js` 和 `arrival-lantern.js` 管理黑湖、倒影、提灯小船和入学镜头。
+- `clock-court.js`、`hogsmeade.js`、`winter-stadium.js` 负责庭院、村庄与球场。`walking.js`、`flying.js` 和 `flight-models.js` 负责步行与飞行。
+- `interior-guide.js`、`portals.js`、`hall.js`、`common-rooms.js`、`room-builder.js` 和 `encounter-builder.js` 负责室内导航、漫游、家具及灯光。彩窗、挂饰、织物分别见 `leaded-glass.js`、`hall-festivities.js`、`woven-textiles.js`。
 
-- 鼠标或手指拖动环顾，WASD / 方向键移动。
-- 屏幕右下角方向键可以点按迈步，也可以长按连续移动。
-- 桌椅和房间边界有碰撞限制。
-- 点击长桌、高窗、烛群或南瓜灯查看说明。
-- 「仰望烛海」切换抬头视角；「回到入口」或 R 重置室内位置。
-- 「暂停魔法」暂停环境动画；「返回城堡」或 Esc 恢复进入前的外景视角。
-- 室内「参考原图」显示用户提供的礼堂参考图。
-
-构建及漫游碰撞测试：`npm run build`、`npm test`。
-
-## 四个学院休息室
-
-在城堡上直接点击对应入口，也可以通过「城堡导览」导览进入：
-
-- 格兰芬多：塔楼，猩红沙发、壁炉、书架、挂毯与夜窗。
-- 斯莱特林：湖底地牢，银绿石拱、水下高窗、游鱼与动态水光。
-- 赫奇帕奇：厨房附近的半地下，蜂蜜黄软椅、圆门、木拱廊、藤蔓和吊盆。
-- 拉文克劳：圆形高塔，蓝色与青铜、环形高窗、云海、书架和旋转天文仪。
-
-室内沿用拖动环顾、WASD / 方向键、右下角触摸移动；点选家具、植物或窗景可以查看说明。「切换地点」再次经过城堡入口导览。「返回城堡」或 Esc 回到进入前的外景；R 在室内回到入口。
+参考项目为本地《御影神社》。同源的两张 HDR 天空、岩石等 CC0 材质详见[天空来源](src/assets/sky/CREDITS.md)和[表面材质来源](src/assets/winter/CREDITS.md)。参考图用于原图对照和无 WebGL 2 时的图册。
 
 入口楼层与空间关系参照原著和官方补充设定。外部建筑布局为原创艺术化重建，未宣称电影或小说具有精确的同一张平面地图。位置依据：[学院休息室](https://www.harrypotter.com/features/everything-we-know-about-the-hogwarts-common-rooms)、[赫奇帕奇](https://www.harrypotter.com/writing-by-jk-rowling/hufflepuff-common-room)、[拉文克劳](https://www.harrypotter.com/fact-file/locations/the-ravenclaw-common-room)。
 
-## 光影与黑湖
-
-城堡外景使用冬日侧光、冷色补光与实时湖面反射；黑湖的盆地紧邻城堡地基，斯莱特林入口沿湖岸下潜到水面以下。湖岸保留远处原有山地，水域内移除了树木。
-
-四学院采用各自的窗光、炉火和室内补光，并为主要光源启用家具、梁柱、植物投影。斯莱特林窗外是有距离层次的湖床、岩石、水草、鱼群和悬浮颗粒；水深越大，色彩与对比度越低。湖面和水下效果都是实时三维渲染。
-
-## 文件
-
-- `src/world.js`：独立建筑建模、程序材质、地形、植被与扫帚。
-- `src/hall.js`：礼堂空间、陈设、灯光、漫游和物体点选。
-- `src/hall-navigation.js`：桌椅与房间边界碰撞。
-- `src/black-lake.js`：湖盆、水面反射、岸边地基与水下景物。
-- `src/portals.js`：城堡实景入口、进出镜头与过渡状态。
-- `src/room-builder.js`：四学院空间、程序材质、家具与环境动画。
-- `src/common-rooms.js`：室内漫游、点选、场景缓存与后期渲染。
-- `src/room-navigation.js`：休息室家具与房间边界碰撞。
-- `src/main.js`：渲染、灯光、天气、交互与镜头。
-- `src/style.css`：桌面及手机界面。
-- `public/reference.png`：用户提供的视觉依据，仅用于原图对照。
-- `design/verification.md`：视觉及功能验证记录。
-
-全场景使用真实三维网格，原图没有被用作伪 3D 背景。依赖随项目构建打包；运行不需要调用模型服务。需要 WebGL 2 浏览器。移动端有触摸与响应式界面，复杂场景性能取决于设备。
-
-构建：`npm run build`，成品在 `dist/`。
+---
 
 ## GitHub Pages
 
-在线访问：https://Wendyue237.github.io/hogwarts-winter/
-
-源码保存在 `main` 分支；构建成品保存在 `gh-pages` 分支，由 GitHub Pages 发布。
+`main` 分支存放源码，`gh-pages` 分支存放网站和离线下载包。每次运行 `npm run deploy` 都会重新构建这两份成品。
 资源路径使用 Vite 的相对 `base`，支持仓库子目录，无需单独的服务器或密钥。
 配置依据：[Vite 静态部署](https://vite.dev/guide/static-deploy)与 [GitHub Pages 分支发布](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。
 
-后续更新（需要 Node.js、Git，以及具有仓库写权限的 GitHub 登录）：
+更新网站需要 Node.js、Git 和仓库写权限。
 
 ```sh
 npm install
@@ -95,4 +73,6 @@ git push origin main
 npm run deploy
 ```
 
-「城堡导览」还可进入魔药教室与邓布利多办公室。教授支持点击介绍与放大查看，动画可暂停；教授天台已移除。
+## 其他部署
+
+[2026 年 9 月的 Vercel 版本](https://hogwarts-winter.vercel.app/) 单独发布，未连接 Git 自动部署。请使用顶部的 GitHub Pages 链接游览本次更新的冬景版。

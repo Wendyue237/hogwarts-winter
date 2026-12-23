@@ -1,0 +1,17 @@
+#scene-guide {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  background: #18252d;
+  color: #eae4d4;
+  padding: clamp(1.4rem, 6vw, 5rem) max(1.2rem, calc((100vw - 52rem)/2));
+  font: 1rem/1.65 Georgia, 'Songti SC', serif;
+}
+#scene-guide h1 { font-size: clamp(1.8rem, 6vw, 3.2rem); margin: 0; }
+#scene-guide nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+#scene-guide button { cursor: pointer; min-height: 44px; border: 1px solid #918777; padding: .45rem .8rem; color: #eee5d2; background: #26363c; }
+#scene-guide button[aria-pressed="true"] { background: #d6c7a1; color: #18252d; }
+#scene-guide figure { margin: 1rem 0; }
+#scene-guide img { width: 100%; max-height: 56vh; object-fit: contain; display: block; background: #111c22; }
+#scene-guide figcaption { margin-top: .7rem; }
